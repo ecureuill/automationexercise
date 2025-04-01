@@ -1,19 +1,18 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
+import { defineBddConfig } from 'playwright-bdd';
 import path from 'path';
 
 export const STORAGE_STATE = path.join(__dirname, 'playwright/.auth/user.json');
 
-/**
- * Read environment variables from file.
- * https://github.com/motdotla/dotenv
- */
-// require('dotenv').config();
+const testDir = defineBddConfig({
+  paths: ['tests/features/*.feature'],
+  require: ['tests/steps/**/*.ts'],
+  outputDir: '.features-gen',
+  featuresRoot: 'tests/features'
+});
 
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
 export default defineConfig({
-  testDir: './tests',
+  testDir,
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -32,8 +31,6 @@ export default defineConfig({
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on',
   },
-
-  /* Configure projects for major browsers */
   projects: [
     {
       name: 'setup',
@@ -43,7 +40,7 @@ export default defineConfig({
       name: 'e2e authenticated',
       grep: /@authenticated/,
       use: { 
-        ...devices['Desktop Chrome'],
+        browserName: 'firefox',
         storageState: STORAGE_STATE, 
       },
       dependencies: ['setup']
@@ -51,13 +48,13 @@ export default defineConfig({
     {
       name: 'e2e non-authenticated',
       grepInvert: /@authenticated/,
-      use: { ...devices['Desktop Chrome'] },
+      use: { browserName: 'firefox' },
     },
     {
       name: 'ui authenticated',
       grep: /@authenticated/,
       use: { 
-        ...devices['Desktop Chrome'],
+        browserName: 'firefox',
         storageState: STORAGE_STATE, 
       },
       dependencies: ['setup']
@@ -65,14 +62,8 @@ export default defineConfig({
     {
       name: 'ui non-authenticated',
       grepInvert: /@authenticated/,
-      use: { ...devices['Desktop Chrome'] },
+      use: { browserName: 'firefox' },
     },
   ],
 
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   url: 'http://127.0.0.1:3000',
-  //   reuseExistingServer: !process.env.CI,
-  // },
 });
